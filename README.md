@@ -3,7 +3,7 @@
 Bank-statement analyser for Indian users: upload a CSV/XLS export, get every transaction
 cleaned up, categorised and summarised on a dashboard.
 
-> Work in progress. The full README (architecture, privacy, measurements) lands on Day 6.
+> Work in progress.
 
 ## Run locally
 
