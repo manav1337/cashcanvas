@@ -4,7 +4,8 @@ spring:
   profiles:
     default: dev
   datasource:
-    url: ${DB_URL:jdbc:mysql://localhost:3306/cashcanvas?connectionTimeZone=UTC}
+    # rewriteBatchedStatements: the MySQL driver sends a JDBC batch as one multi-row INSERT (much faster).
+    url: ${DB_URL:jdbc:mysql://localhost:3306/cashcanvas?connectionTimeZone=UTC&rewriteBatchedStatements=true}
     username: ${DB_USERNAME:cashcanvas}
     password: ${DB_PASSWORD:cashcanvas}
   jpa:
@@ -22,6 +23,7 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      # Redis is only a cache / rate-limit store here, never a Spring Data repository store.
       repositories:
         enabled: false
   servlet:

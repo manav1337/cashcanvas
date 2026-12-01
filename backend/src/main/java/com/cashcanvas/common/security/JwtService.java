@@ -16,7 +16,8 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 
 /**
- * Issues and verifies HS256 access tokens. Subject = user id; one "email" claim.
+ * Issues and verifies HMAC-signed access tokens. Subject = user id; one "email" claim.
+ * jjwt picks the algorithm from the key length: our 48-byte keys give HS384 (32 bytes would give HS256).
  * Verification is stateless (no DB hit per request). Trade-off: a deleted user's token
  * stays valid until it expires, which is why the expiry is short (1h).
  */

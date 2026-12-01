@@ -106,14 +106,14 @@ class AuthIntegrationTest extends AbstractIntegrationTest {
                 .andExpect(header().string(CorrelationIdFilter.HEADER, "test-correlation-0001"))
                 .andExpect(jsonPath("$.correlationId").value("test-correlation-0001"));
 
-
-        // Unsafe value (log-injection attempt) is replaced with a generated UUID.
+        // Log-injection attempt: our filter swaps in a generated UUID, and the security firewall
+        // rejects the newline with a clean 400 (not a 500).
         mockMvc.perform(post("/api/v1/auth/login")
                         .header(CorrelationIdFilter.HEADER, "bad id\nINFO forged log line")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json(Map.of("email", randomEmail(), "password", TEST_PASSWORD))))
-                        .andExpect(status().isBadRequest())
-                        .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"))
                 .andExpect(header().string(CorrelationIdFilter.HEADER,
                         matchesPattern("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")));
     }

@@ -21,11 +21,12 @@ import com.cashcanvas.statement.entity.StatementUpload;
 import com.cashcanvas.statement.repository.StatementUploadRepository;
 import com.cashcanvas.statement.service.TempFileStore;
 import com.cashcanvas.support.AbstractIntegrationTest;
+import com.cashcanvas.support.IciciStatementFixture;
 import com.jayway.jsonpath.JsonPath;
 
 class StatementUploadIntegrationTest extends AbstractIntegrationTest {
 
-    /** Synthetic data only: fake merchant, fake VPA, fake amounts. */
+    /** Synthetic CSV for the validation tests below (no bank parser reads this layout). */
     private static final String SYNTHETIC_CSV = """
             Date,Narration,Debit,Credit,Balance
             01/11/2026,UPI/DR/000000000001/TESTCAFE/TEST/testcafe@okaxis,250.00,,9750.00
@@ -44,7 +45,7 @@ class StatementUploadIntegrationTest extends AbstractIntegrationTest {
         String otherToken = registerUser();
 
         MvcResult accepted = mockMvc.perform(multipart("/api/v1/statements")
-                        .file(csv("statement.csv", SYNTHETIC_CSV))
+                        .file(IciciStatementFixture.november().toMultipart("statement.xls"))
                         .header(HttpHeaders.AUTHORIZATION, bearer(ownerToken)))
                 .andExpect(status().isAccepted())
                 .andExpect(header().exists(HttpHeaders.LOCATION))
